@@ -70,7 +70,6 @@ namespace K3.Pipeline {
 
 // static injectors using our own attribute.
 
-
 // We are GUARANTEED to execute context initialization before any script Awakes are made.
 // Lazy Autofilled containers might still be a problem but we now have coded that is guaranteed to execute before their awake.
 // Modules container makes more sense now.

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace K3 {
@@ -25,6 +26,15 @@ namespace K3 {
             return child.GetTransformedBy(parent);
         }
 
+        public static Pose MulPartial(this Pose a, Pose b, float factor) {
+            return Lerp(a, a.Mul(b), factor);
+        }
+
+        public static Pose Lerp(Pose a, Pose b, float t) => new(
+            Vector3.LerpUnclamped(a.position, b.position, t),
+            Quaternion.SlerpUnclamped(a.rotation, b.rotation, t)
+        );
+
         public static Pose WorldPose(this Transform transform) {
             return new Pose(transform.position, transform.rotation);
         }
@@ -49,10 +59,41 @@ namespace K3 {
         public static Vector3 TransformPoint(this Pose worldspacePose, Vector3 localPoint) => worldspacePose.position + worldspacePose.rotation * localPoint;
 
         public static Vector3 TransformDirection(this Pose worldspacePose, Vector3 direction) => worldspacePose.rotation * direction;
+
         public static Vector3 InverseTransformDirection(this Pose worldspacePose, Vector3 direction) => Quaternion.Inverse(worldspacePose.rotation) * direction;
+
 
         public static Ray TransformRay(this Pose deltaPose, Ray ray) {
             return new(deltaPose.TransformPoint(ray.origin), deltaPose.TransformDirection(ray.direction));
+        }
+
+        public static string PrettyPrint(this Pose pose) {
+            var e = pose.rotation.eulerAngles;
+            e.x = Mathf.DeltaAngle(0, e.x);
+            e.y = Mathf.DeltaAngle(0, e.y);
+            e.z = Mathf.DeltaAngle(0, e.z);
+            return $"pos:{pose.position:F2}, rot:{e.x:F0}°,{e.y:F0}°,{e.z:F0}°";
+        }
+
+        public static Pose ReflectYZ(Pose pose) {
+            var pos = pose.position;
+            var fwd = pose.forward;
+            var up = pose.up;
+            up.x *= -1;
+            fwd.x *= -1;
+            pos.x *= -1;
+            return new Pose(pos, Quaternion.LookRotation(fwd, up));
+        }
+    }
+    
+    public static class GameObjectUtility {
+        public static GameObject WrapSelf(this GameObject obj, string prefix = "Wrapper:") {
+            var newGO = new GameObject($"{prefix}{obj.name}");
+            newGO.transform.SetParent(obj.transform.parent, false);
+            newGO.transform.AssumeLocalPose(obj.transform.LocalPose());
+            obj.transform.SetParent(newGO.transform, true);
+            obj.transform.AssumeLocalPose(Pose.identity);
+            return newGO;
         }
     }
 
@@ -99,7 +140,6 @@ namespace K3 {
 
             P.localScale = Vector3.one * scale;
         }
-
 
 
         public static Pose GetPoseSuchThatChildCoincidesWithReferenceValues(Transform P, Transform C, Quaternion referenceRotation, Vector3 referencePosition) {

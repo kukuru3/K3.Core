@@ -33,6 +33,12 @@ namespace K3 {
             else return q.normalized;
         }
 
+        static public bool IsInvalidZero(this Quaternion q) =>
+            Mathf.Approximately(q.x, 0) &&
+            Mathf.Approximately(q.y, 0) &&
+            Mathf.Approximately(q.z, 0) &&
+            Mathf.Approximately(q.w, 0);
+            
         static public bool IsIdentity(this Quaternion q) => Mathf.Approximately(Mathf.Abs(q.w), 1f);
 
         static public bool IsNormalized(this Quaternion q) => Mathf.Approximately(Magnitude(q), 1f);
@@ -48,6 +54,18 @@ namespace K3 {
             );
         }
 
+        public static Quaternion Horizontalize(this Quaternion worldRot) {
+            var flatForward = worldRot * Vector3.forward;
+            if (Mathf.Abs(flatForward.normalized.y) > 0.99f) return worldRot;
+
+            flatForward = Vector3.ProjectOnPlane(flatForward, Vector3.up).normalized;
+            return Quaternion.LookRotation(flatForward, Vector3.up);
+        }
+
+        public static string PrintRot(this Quaternion q) {
+            var angles = DeltaAngles(q);
+            return $"{angles.x:F0}°,{angles.y:F0}°,{angles.z:F0}°";
+        }
 
         /// <summary>Calculates corrections needed to ideally stop at a desired target rotation, for a rotational system 
         /// that has angular acceleration and maximum angular speed limitations. </summary> 
@@ -73,5 +91,7 @@ namespace K3 {
             omega = omega.normalized.LimitAngle(maxAngularSpeed);
             return omega;
         }
+
+
     }
 }

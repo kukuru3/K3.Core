@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using UnityEngine.Windows;
 
 namespace K3 {
     static public partial class Paths {
@@ -44,8 +45,13 @@ namespace K3 {
             #endif
             throw new NotImplementedException("Unsupported on this platform");
         }
-    }
 
+        static public void EnsureFolderExistsForFile(string filepath) {
+            var directory = Path.GetDirectoryName(filepath);
+            if (!string.IsNullOrEmpty(directory) && !System.IO.Directory.Exists(directory))            
+                System.IO.Directory.CreateDirectory(directory);
+        }
+    }
 
     #if UNITY_EDITOR
     static public partial class Paths {
@@ -62,8 +68,7 @@ namespace K3 {
             static public string GetMasterPathOfEnitreProject() => _masterRoot;
             
             static public string GetPathInUnityProject(params string[] relativePath) {
-                var l = new List<string>();
-                l.Add(GetProjectRoot());
+                var l = new List<string> {GetProjectRoot() };
                 l.AddRange(relativePath);
                 return Path.Combine(l.ToArray());
             }

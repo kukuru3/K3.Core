@@ -1,6 +1,6 @@
 {
   "name": "k3.core",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "displayName": "K3 Core",
   "description": "A small development library for Unity",
   "unity": "2020.1",

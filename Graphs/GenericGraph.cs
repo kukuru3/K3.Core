@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+
 namespace K3.Graphs {
 
     public interface IGraphNode<N, E> { 
@@ -126,8 +127,9 @@ namespace K3.Graphs {
         }
 
         public (bool success, E edge) TryConnect(N a, N b) {
-            if (AreConnected(a, b)) return (false, default);
             if (!Contains(a) || !Contains(b)) return (false, default);
+            var existingConnection = TryGetEdge(a, b);
+            if (existingConnection != null) return (false, existingConnection);
             return (true, _DoConnect(a, b));
         }
 
@@ -140,9 +142,9 @@ namespace K3.Graphs {
 
         public bool AreConnected(N a, N b) => _fastEdgeSet.Contains(new HashableEdge(a, b));
 
-        public E GetEdge(N a, N b) {
-            _fastEdgeSet.TryGetValue((a, b), out var actualValue); // did not know HashSet implemented this! very useful!
-            return actualValue.e;
+        public E TryGetEdge(N a, N b) {
+            if (_fastEdgeSet.TryGetValue((a, b), out var actualValue)) return actualValue.e; // did not know HashSet implemented this! very useful!
+            return default;
         }
 
         public N GetOther(E edge, N node) {

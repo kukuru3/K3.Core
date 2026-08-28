@@ -14,19 +14,18 @@ namespace K3 {
             }
             return existing;
         }
-    }
 
-    public static class CollectionUtilities {
-        public static (ISet<T> added, ISet<T> removed) GetSetChanges<T>(IEnumerable<T> old, IEnumerable<T> @new) {
-            var added = new HashSet<T>();
-            var removed = new HashSet<T>();
+        public static void RemoveWhereValue<K,V>(this Dictionary<K,V> dict, System.Predicate<V> removalCondition, System.Action<V> doForeach = null) {
+            var keysToRemove = new List<K>();
+            foreach (var kvp in dict)
+                if (removalCondition(kvp.Value))
+                    keysToRemove.Add(kvp.Key);
 
-            var oldSet = new HashSet<T>(old);
-            var newSet = new HashSet<T>(@new);
-
-            added.UnionWith(newSet); added.ExceptWith(oldSet);
-            removed.UnionWith(oldSet); removed.ExceptWith(newSet);
-            return (added, removed);
+            foreach (var key in keysToRemove) {
+                if (doForeach != null) doForeach(dict[key]);
+                dict.Remove(key);
+            
+            }
         }
     }
 }

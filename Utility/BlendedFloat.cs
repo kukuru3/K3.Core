@@ -12,7 +12,7 @@ namespace K3.Utility {
     /// All "blend" items in a single layer will blend together according to their weights.
     /// weights within a single layer are normalized, however, the maximum of those weights is used to blend the layer onto previous layers.
     /// 
-    /// Note: in embers, this has been superseded by a TweakableValue which is generic and has more options. It is left here for legacy purposes.
+    /// Note: in embers, this has been superseded by a TweaksecableValue which is generic and has more options. It is left here for legacy purposes.
     /// </summary>
     public class BlendedFloat {
         struct Record {

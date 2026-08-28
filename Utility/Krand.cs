@@ -39,10 +39,14 @@ namespace K3 {
         static readonly KRand defaultKrander = new KRand(DateTime.Now.GetHashCode());
 
         public static bool PctChance(this int threshold) => defaultKrander.Success(100-threshold, 100);
+        public static int  RollDie(int side) => defaultKrander.Next(1, side);
+
+        public static float SeededFloat(ulong seed) {
+            return Squirrel3(seed, 31) * (1.0f/ulong.MaxValue);
+        }
     }
 
     public class KRand {
-        
         ulong position;
         ulong seed;
 

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 
 using UnityEngine;
@@ -22,9 +21,22 @@ namespace K3 {
             return t;
         }
 
+
         static public float Angularity(Vector2 g, Vector2 h) {
             g.Normalize(); h.Normalize();
             return (g.x * h.y - g.y * h.x);
+        }
+
+        static public float Sidedeness(Vector2 A, Vector2 B, Vector2 P) {
+            float side = (B.x - A.x) * (P.y - A.y) - (B.y - A.y) * (P.x - A.x);
+            return side;
+        }
+
+        static public Vector2 Reflect(Vector2 A, Vector2 B, Vector2 P) {
+            var t = ProjectPointOnSegment(P, A, B);
+            var pp = Vector2.Lerp(A, B, t);
+            var delta = pp - P;
+            return P + 2 * delta;
         }
 
         /// <summary>Returns the distance between point P and segment AB. If the point projection falls outside the segment,
@@ -234,6 +246,12 @@ namespace K3 {
             var m = vector.magnitude;
             if (m < float.Epsilon) return (default, default);
             return (vector / m, m);
+        }
+
+        public static (float magnitude, float sign) Decompose(this float number) {
+            var m = Mathf.Abs(number);
+            var d = Mathf.Sign(number);
+            return (m, d);
         }
 
         public static Vector2 ToVec2(this (float x, float y) tuple) => new Vector2(tuple.x, tuple.y);

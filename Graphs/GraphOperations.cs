@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-#if false
 
 namespace K3.Graphs {
 
     public class GraphOperations<N, E> {
-        private readonly QGraph<N, E> graph;
+        private readonly Graph<N, E> graph;
 
-        public GraphOperations(QGraph<N,E> graph) {
+        public GraphOperations(Graph<N,E> graph) {
             this.graph = graph;
         }
 
@@ -150,4 +149,3 @@ namespace K3.Graphs {
         }
     }
 }
-#endif

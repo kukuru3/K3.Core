@@ -122,7 +122,7 @@ namespace K3.Utility {
                     }
                 }
             }
-            return false;        
+            return false;
         }
 
         public T FirstInRadius(Vector2 worldCenter, float radius) {

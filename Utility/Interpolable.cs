@@ -4,6 +4,7 @@ using UnityEngine;
 namespace K3 {
     public delegate T InterpolationProcess<T>(T a, T b, float tFactor);
 
+    // it's more of a blend sequence though???
     public class BlendTree<T> where T: struct {
 
         T baseValue;

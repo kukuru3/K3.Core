@@ -106,19 +106,19 @@ namespace K3.Editor {
         static AnalyzedItem[] AnalyzeSelection() {
             List<AnalyzedItem> result = new();
             var objs = Selection.objects;
-            var iids = Selection.instanceIDs;
-            for (var i = 0; i < iids.Length; i++) {
+            var eids = Selection.instanceIDs;
+            for (var i = 0; i < eids.Length; i++) {
                 var anal = new AnalyzedItem();
-                var iid = iids[i];
+                var eid = eids[i];
                 var obj = objs[i];
 
-                anal.path = AssetDatabase.GetAssetPath(iid);
+                anal.path = AssetDatabase.GetAssetPath(eid);
 
                 if (obj is Texture2D tex) {
                     anal.type = ObjectAnalysisType.Texture;
                     anal.texture = tex;
                 } else {
-                    anal.type = ObjectAnalysisType.Other;
+                    anal.type = ObjectAnalysisType.Other; 
                 }
 
                 result.Add(anal);
@@ -136,7 +136,7 @@ namespace K3.Editor {
             internal Texture2D texture;
             internal TextureUsages usage;
             internal string specificIdentifier;
-            internal string commonPath;
+            // internal string commonPath;
             internal string path;
         }
 
@@ -158,7 +158,7 @@ namespace K3.Editor {
         
         static TextureUsages InferTextureUsage(string str) {
             if (usageMap == null) GenerateUsageMap();
-            if (!usageMap.TryGetValue(str, out var val)) return TextureUsages.Unknown;
+            if (!usageMap.TryGetValue(str.ToLowerInvariant(), out var val)) return TextureUsages.Unknown;
             return val;
         }
 
@@ -177,7 +177,11 @@ namespace K3.Editor {
                 { "height", TextureUsages.Height },
                 { "occlusion", TextureUsages.Occlusion },
                 { "ambientocclusion", TextureUsages.Occlusion },
-                { "metallicsmoothness", TextureUsages.CombinedMetallicSmoothness }
+                { "metallicsmoothness", TextureUsages.CombinedMetallicSmoothness },
+
+                { "color", TextureUsages.Albedo },
+                { "normalgl", TextureUsages.Normal },
+                { "metalness", TextureUsages.MetallicRaw },
             };
 
             foreach (var key in usageMap.Keys.ToArray()) {

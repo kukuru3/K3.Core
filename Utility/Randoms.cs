@@ -29,7 +29,9 @@ namespace K3 {
 
     }
 
-    static public partial class Randoms {   
+    static public partial class Randoms {
+
+        public static float PlusMinusOne() => UnityEngine.Random.value < 0.5f ? -1f : 1f;
 
         public static void ShuffleInPlace<T>(this T[] array) {
             int n = array.Length;
@@ -42,7 +44,9 @@ namespace K3 {
         }
 
         public static float Range(float low, float high) => low + (high - low) * UnityEngine.Random.value;
-        public static int Range(int low, int high) => low + Mathf.RoundToInt((high - low) * UnityEngine.Random.value);
+
+        // surely, roundtoint means you only get the highest number 50% of the time?
+        public static int Range(int low, int high) => low + Mathf.FloorToInt((high - low+1) * Random.value);
 
         static public T PickRandom<T>(this IList<T> fromCollection) {
             if (fromCollection.Count == 0) return default;
