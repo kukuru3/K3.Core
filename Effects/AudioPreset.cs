@@ -10,21 +10,15 @@ namespace K3.Effects {
         [SerializeField][Range(0f, 1f)] float strengthFactor; // 0 is inaudible, 1 is whisper, 10 is nuke
         [SerializeField] bool linearRolloff;
         [SerializeField][Range(0f, 1f)]float dopplerLevel = 1f;
+        [Tooltip("0 to 0.5: fully 3D, spread widening. 0.5 to 1: blends from 3D to fully 2D (heard the same anywhere).")]
         [SerializeField][Range(0f, 1f)]float ambient = 1f;
         [SerializeField] UnityEngine.Audio.AudioMixerGroup mixerGroup;
 
         #pragma warning restore 649
         public virtual void Apply(AudioSource source) {
 
-            if (ambient < 0.5f) {
-                source.spatialBlend = 1f; // 3d
-                source.spread = ambient * 360f;
-            } else {
-                source.spatialBlend = 1f - ambient * 2f;
-                source.spread = 180f;
-            }
-
-            // source.spatialBlend = 1f - Mathf.Clamp01(Mathf.Abs(Mathf.Pow(ambient - 0.5f, 3)));
+            // Up to 0.5 the sound is fully 3D (only its spread widens, below); from 0.5 to 1 it blends to fully 2D.
+            source.spatialBlend = ambient < 0.5f ? 1f : 1f - (ambient - 0.5f) * 2f;
             source.rolloffMode = linearRolloff ? AudioRolloffMode.Linear : AudioRolloffMode.Logarithmic;
             var D = Mathf.Pow((float)System.Math.E, strengthFactor * 10f) * 0.1F - 0.1F;
             if (source.rolloffMode == AudioRolloffMode.Logarithmic) {
