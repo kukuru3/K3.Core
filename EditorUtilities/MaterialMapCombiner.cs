@@ -106,13 +106,11 @@ namespace K3.Editor {
         static AnalyzedItem[] AnalyzeSelection() {
             List<AnalyzedItem> result = new();
             var objs = Selection.objects;
-            var eids = Selection.instanceIDs;
-            for (var i = 0; i < eids.Length; i++) {
+            for (var i = 0; i < objs.Length; i++) {
                 var anal = new AnalyzedItem();
-                var eid = eids[i];
                 var obj = objs[i];
 
-                anal.path = AssetDatabase.GetAssetPath(eid);
+                anal.path = AssetDatabase.GetAssetPath(obj);
 
                 if (obj is Texture2D tex) {
                     anal.type = ObjectAnalysisType.Texture;
